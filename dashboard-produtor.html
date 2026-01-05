@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard do Produtor - Safraaqui</title>
+    <link rel="stylesheet" href="css/icons.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+        <div class="container header-content">
+            <a href="index.html" class="logo">
+                <span class="icon icon-seedling"></span>
+                <span>Safraaqui</span>
+            </a>
+            <nav class="nav-desktop">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#solicitacoes">Minhas Solicitações</a>
+                <a href="#mapa">Mapa de Oportunidades</a>
+            </nav>
+            <div class="header-actions">
+                <span id="userGreeting" style="margin-right: 12px;">Olá, João</span>
+                <button class="btn btn-outline" onclick="logout()">
+                    <span class="icon icon-sign-out"></span>
+                    Sair
+                </button>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span class="icon icon-bars"></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <nav>
+                <a href="#dashboard">Dashboard</a>
+                <a href="#solicitacoes">Minhas Solicitações</a>
+                <a href="#mapa">Mapa</a>
+                <div class="mobile-menu-actions">
+                    <span style="padding: 8px 0; display: block;" id="mobileUserGreeting">Olá, João</span>
+                    <button class="btn btn-outline btn-block" onclick="logout()">
+                        <span class="icon icon-sign-out"></span>
+                        Sair
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard-content">
+        <div class="container">
+            <div class="dashboard-title">
+                <h1>Dashboard do Produtor</h1>
+                <p>Gerencie suas solicitações de serviços agrícolas</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <span class="icon icon-file"></span>
+                    </div>
+                    <h3 id="totalRequests">3</h3>
+                    <p>Solicitações Ativas</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <span class="icon icon-clock"></span>
+                    </div>
+                    <h3 id="pendingCount">2</h3>
+                    <p>Aguardando Resposta</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <span class="icon icon-check-circle"></span>
+                    </div>
+                    <h3 id="acceptedCount">1</h3>
+                    <p>Prestadores Confirmados</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <span class="icon icon-chart"></span>
+                    </div>
+                    <h3>4.8</h3>
+                    <p>Avaliação Média</p>
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <section id="mapa" style="margin-bottom: 40px;">
+                <div class="section-title">
+                    <h2>Mapa de Prestadores na Região</h2>
+                    <div class="map-controls">
+                        <button class="btn btn-sm btn-outline" onclick="filterMarkersByType('all')">Todos</button>
+                        <button class="btn btn-sm btn-outline" onclick="filterMarkersByType('pulverização')">Pulverização</button>
+                        <button class="btn btn-sm btn-outline" onclick="filterMarkersByType('colheita')">Colheita</button>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <div class="map-header">
+                        <h3>Prestadores Disponíveis em Mato Grosso</h3>
+                        <div class="map-controls">
+                            <button class="btn btn-sm btn-outline" id="zoomIn"><span class="icon icon-plus"></span></button>
+                            <button class="btn btn-sm btn-outline" id="zoomOut"><span class="icon icon-minus"></span></button>
+                            <button class="btn btn-sm btn-outline" id="resetView"><span class="icon icon-home"></span></button>
+                        </div>
+                    </div>
+                    <div class="map-visual" id="mapVisual">
+                        <!-- Marcadores serão adicionados via JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Requests Section -->
+            <section id="solicitacoes">
+                <div class="section-title">
+                    <h2>Minhas Solicitações</h2>
+                    <button class="btn btn-primary" onclick="openModal('newRequestModal')">
+                        <span class="icon icon-plus"></span>
+                        Nova Solicitação
+                    </button>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="filter-tabs" style="margin-bottom: 24px; display: flex; gap: 12px;">
+                    <button class="btn btn-sm btn-primary active" data-status="all" onclick="filterByStatus('all')">Todas</button>
+                    <button class="btn btn-sm btn-outline" data-status="pending" onclick="filterByStatus('pending')">Pendentes</button>
+                    <button class="btn btn-sm btn-outline" data-status="accepted" onclick="filterByStatus('accepted')">Aceitas</button>
+                    <button class="btn btn-sm btn-outline" data-status="completed" onclick="filterByStatus('completed')">Concluídas</button>
+                </div>
+
+                <!-- Search -->
+                <div style="margin-bottom: 24px;">
+                    <input type="text" id="searchInput" placeholder="Buscar solicitações..." 
+                           style="width: 100%; padding: 12px 16px; border: 2px solid #E0E0E0; border-radius: 8px; font-size: 1rem;"
+                           onkeyup="searchRequests(this.value)">
+                </div>
+
+                <!-- Requests List -->
+                <div class="requests-list" id="requestsList">
+                    <!-- Solicitações serão renderizadas via JavaScript -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- New Request Modal -->
+    <div class="modal" id="newRequestModal">
+        <div class="modal-overlay" onclick="closeModal('newRequestModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('newRequestModal')">
+                <span class="icon icon-times"></span>
+            </button>
+            <div class="modal-header">
+                <h3>Nova Solicitação de Serviço</h3>
+                <p>Preencha os detalhes do serviço que você precisa</p>
+            </div>
+            <form id="newRequestForm" onsubmit="handleNewRequest(event)">
+                <div class="form-group">
+                    <label for="serviceType">Tipo de Serviço</label>
+                    <select id="serviceType" name="serviceType" style="width: 100%; padding: 14px 16px; border: 2px solid #E0E0E0; border-radius: 8px; font-size: 1rem;" required>
+                        <option value="">Selecione o tipo de serviço</option>
+                        <option value="Colheita de Soja">Colheita de Soja</option>
+                        <option value="Colheita de Milho">Colheita de Milho</option>
+                        <option value="Pulverização">Pulverização</option>
+                        <option value="Plantio">Plantio</option>
+                        <option value="Gradagem">Gradagem</option>
+                        <option value="Application de Calcário">Aplicação de Calcário</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="location">Localização da Fazenda</label>
+                    <input type="text" id="location" name="location" placeholder="Ex: Lucas do Rio Verde, MT" required>
+                </div>
+                <div class="form-group">
+                    <label for="area">Área (hectares)</label>
+                    <input type="text" id="area" name="area" placeholder="Ex: 500 hectares" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Descrição Adicional</label>
+                    <textarea id="description" name="description" rows="4" placeholder="Detalhes sobre o serviço, condições da área, etc." style="width: 100%; padding: 14px 16px; border: 2px solid #E0E0E0; border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span class="icon icon-check"></span>
+                    Criar Solicitação
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Marker Detail Modal -->
+    <div class="modal" id="markerDetailModal">
+        <div class="modal-overlay" onclick="closeModal('markerDetailModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('markerDetailModal')">
+                <span class="icon icon-times"></span>
+            </button>
+            <div class="modal-header">
+                <h3>Detalhes do Serviço</h3>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div class="request-icon" style="margin: 0 auto 16px;">
+                    <span class="icon icon-tractor"></span>
+                </div>
+                <h4 id="detailType">Colheita de Soja</h4>
+                <p id="detailLocation" style="color: var(--text-secondary);">Lucas do Rio Verde, MT</p>
+                <span class="request-status status-pending" id="detailStatus">Pendente</span>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="closeModal('markerDetailModal'); showNotification('Prestador contactado com sucesso!', 'success');">
+                <span class="icon icon-comment"></span>
+                Contactar Prestador
+            </button>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
